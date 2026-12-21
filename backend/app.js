@@ -57,6 +57,11 @@ app.post('/fornecedores', (req,res) => {
   }
 });
 
+app.get('/fornecedores', (req, res) => {
+  const fornecedores = db.prepare('SELECT * FROM fornecedores ORDER BY nome').all();
+  res.json(fornecedores);
+});
+
 const PORT = 3000;
 app.listen(PORT, () => {
     console.log(`Servidor rodando em http://localhost:${PORT}/`);
