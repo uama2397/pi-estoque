@@ -137,6 +137,47 @@ app.post('/produtos', (req,res) => {
   }
 });
 
+app.get('/produtos', (req, res) => {
+    const produtos = db.prepare('SELECT * FROM produtos ORDER BY nome').all();
+    res.json(produtos);
+});
+
+app.delete('/produtos/:id', (req,res) => {
+    const resultado = db.prepare('DELETE FROM produtos WHERE id = ?').run(req.params.id);
+
+    if (resultado.changes === 0) {
+        return res.status(404).json({ erro: 'Produto não encontrado' });
+    }
+    res.json({ mensagem: "Produto excluído com sucesso!" });
+});
+
+app.put('/produtos/:id', (req, res) => {
+  const erros = validarProduto(req.body);
+  if (Object.keys(erros).length > 0) {
+    return res.status(400).json({ erros });
+  }
+
+  const { nome, codigo_barras, descricao, quantidade, categoria, validade, preco } = req.body;
+  const sql = `
+    UPDATE produtos
+    SET nome = ?, codigo_barras = ?, descricao = ?, quantidade = ?, categoria = ?, validade = ?, preco = ?
+    WHERE id = ?
+  `;
+
+  try {
+    const resultado = db.prepare(sql).run(nome, codigo_barras || null, descricao, quantidade, categoria, validade || null, preco || null, req.params.id);
+    if (resultado.changes === 0) {
+      return res.status(404).json({ erro: 'Produto não encontrado.' });
+    }
+    res.json({ mensagem: 'Produto atualizado com sucesso!' });
+  } catch (erro) {
+    if (erro.message.includes('UNIQUE')) {
+      return res.status(409).json({ erro: 'Produto com este código de barras já está cadastrado!' });
+    }
+    res.status(500).json({ erro: 'Erro interno ao atualizar produto.' });
+  }
+});
+
 const PORT = 3000;
 app.listen(PORT, () => {
     console.log(`Servidor rodando em http://localhost:${PORT}/`);
