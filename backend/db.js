@@ -14,4 +14,17 @@ db.exec(`
     )
 `);
 
+db.exec( `
+    CREATE TABLE IF NOT EXISTS produtos (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome            TEXT NOT NULL,
+    codigo_barras   TEXT UNIQUE,
+    descricao       TEXT NOT NULL,
+    quantidade      INTEGER NOT NULL,
+    categoria       TEXT NOT NULL,
+    validade        TEXT,
+    preco           REAL
+    )
+`);
+
 module.exports = db;

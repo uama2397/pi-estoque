@@ -31,6 +31,22 @@ function validarFornecedor(dados) {
   return erros;
 }
 
+function validarProduto(dados) {
+    const erros = {};
+    const obrigatorios = [ 'nome', 'descricao', 'categoria'];
+
+    for (const campo of obrigatorios) {
+        const valor = dados[campo];
+        if (!valor || String(valor).trim() === '') {
+            erros[campo] = 'Campo obrigatório.';
+        }
+    }
+    if (!Number.isInteger(dados.quantidade) || dados.quantidade < 0) {
+        erros.quantidade = 'Informe um número inteiro, zero ou maior.';
+    }
+    return erros;
+}
+
 app.get('/health', (req, res) => {
     res.json({ status: 'ok'});
 });
@@ -95,6 +111,29 @@ app.put('/fornecedores/:id', (req, res) => {
       return res.status(409).json({ erro: 'Fornecedor com esse CNPJ já está cadastrado!' });
     }
     res.status(500).json({ erro: 'Erro interno ao atualizar fornecedor.' });
+  }
+});
+
+app.post('/produtos', (req,res) => {
+    const erros = validarProduto(req.body);
+    if (Object.keys(erros).length > 0) {
+        return res.status(400).json({ erros });
+    }
+
+    const { nome, codigo_barras, descricao, quantidade, categoria, validade, preco } = req.body;
+    const sql = `
+        INSERT INTO produtos (nome, codigo_barras, descricao, quantidade, categoria, validade, preco)
+        VALUES (?, ?, ?, ?, ?, ?, ?)   
+    `;
+
+    try {
+        db.prepare(sql).run(nome, codigo_barras || null, descricao,quantidade, categoria, validade || null, preco || null);
+        res.status(201).json({ mensagem: 'Produto cadastrado com sucesso!' });
+  } catch (erro) {
+    if (erro.message.includes('UNIQUE')) {
+        return res.status(409).json({ erro: 'Produto com este código de barras já está cadastrado!' });
+    }
+    res.status(500).json({ erro: 'Erro interno ao cadastrar produto.' });
   }
 });
 
