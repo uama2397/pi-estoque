@@ -200,6 +200,15 @@ app.post('/associacoes', (req, res) => {
     }
 });
 
+app.delete('/associacoes/:produto_id/:fornecedor_id', (req,res) => {
+    const resultado = db.prepare('DELETE FROM produtos_fornecedores WHERE produto_id = ? AND fornecedor_id = ?').run(req.params.produto_id, req.params.fornecedor_id);
+
+    if (resultado.changes === 0) {
+        return res.status(404).json({ erro: 'Associação não encontrada' });
+    }
+    res.json({ mensagem: "Fornecedor desassociado com sucesso!" });
+});
+
 const PORT = 3000;
 app.listen(PORT, () => {
     console.log(`Servidor rodando em http://localhost:${PORT}/`);
