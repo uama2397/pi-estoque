@@ -178,6 +178,28 @@ app.put('/produtos/:id', (req, res) => {
   }
 });
 
+app.post('/associacoes', (req, res) => {
+    const { produto_id, fornecedor_id} = req.body;
+    if (!produto_id || !fornecedor_id) {
+        return res.status(400).json({ erro: 'Informe o produto e o fornecedor.' });
+    }
+
+    const sql = 'INSERT INTO produtos_fornecedores (produto_id, fornecedor_id) VALUES (?, ?)';
+
+    try {
+        db.prepare(sql).run(produto_id, fornecedor_id);
+        res.status(201).json({ mensagem: 'Fornecedor associado com sucesso ao produto!' });
+    } catch (erro) {
+        if (erro.message.includes('UNIQUE')) {
+            return res.status(409).json({ erro: 'Fornecedor já está associado a este produto!' });
+        }
+        if (erro.message.includes('FOREIGN KEY')) {
+            return res.status(404).json({ erro: 'Produto ou fornecedor não encontrado.' });        
+        }
+        res.status(500).json({ erro: 'Erro interno ao associar fornecedor.' });
+    }
+});
+
 const PORT = 3000;
 app.listen(PORT, () => {
     console.log(`Servidor rodando em http://localhost:${PORT}/`);
