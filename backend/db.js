@@ -27,4 +27,12 @@ db.exec( `
     )
 `);
 
+db.exec(`
+    CREATE TABLE IF NOT EXISTS produtos_fornecedores (
+    produto_id INTEGER NOT NULL REFERENCES produtos(id) ON DELETE CASCADE,
+    fornecedor_id INTEGER NOT NULL REFERENCES fornecedores(id) ON DELETE CASCADE,
+    UNIQUE (produto_id, fornecedor_id)
+    )
+`);
+
 module.exports = db;
