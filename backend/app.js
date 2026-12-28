@@ -216,7 +216,6 @@ app.get('/produtos/:id/fornecedores', (req, res) => {
 });
 
 app.get('/fornecedores/:id/produtos', (req, res) => {
-    console.log(req.method, req.url, req.params.id);
     const sql = 'SELECT id, nome FROM produtos_fornecedores JOIN produtos ON id = produto_id WHERE fornecedor_id = ?';
     const produtos = db.prepare(sql).all(req.params.id);
     res.json(produtos);
