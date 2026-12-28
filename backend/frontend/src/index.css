@@ -1,0 +1,30 @@
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+label {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+input, select {
+  display: block;
+  width: 100%;
+  padding: 0.4rem;
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0.75rem 0.5rem 0 0;
+}
+
+.erro {
+  color: crimson;
+}
+
+.sucesso {
+  color: green;
+}
