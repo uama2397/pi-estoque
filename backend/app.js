@@ -209,6 +209,19 @@ app.delete('/associacoes/:produto_id/:fornecedor_id', (req,res) => {
     res.json({ mensagem: "Fornecedor desassociado com sucesso!" });
 });
 
+app.get('/produtos/:id/fornecedores', (req, res) => {
+    const sql = 'SELECT id, nome, cnpj FROM produtos_fornecedores JOIN fornecedores ON id = fornecedor_id WHERE produto_id = ?';
+    const fornecedores = db.prepare(sql).all(req.params.id);
+    res.json(fornecedores);
+});
+
+app.get('/fornecedores/:id/produtos', (req, res) => {
+    console.log(req.method, req.url, req.params.id);
+    const sql = 'SELECT id, nome FROM produtos_fornecedores JOIN produtos ON id = produto_id WHERE fornecedor_id = ?';
+    const produtos = db.prepare(sql).all(req.params.id);
+    res.json(produtos);
+});
+
 const PORT = 3000;
 app.listen(PORT, () => {
     console.log(`Servidor rodando em http://localhost:${PORT}/`);
