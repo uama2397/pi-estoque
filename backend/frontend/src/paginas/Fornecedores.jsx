@@ -1,11 +1,28 @@
 import { useState, useEffect } from 'react';
 
+
+
+
 function Fornecedores() {
     const [fornecedores, setFornecedores] = useState([]);
+    const [form, setForm] = useState({
+        nome: '', cnpj:'', endereco:'', telefone: '', email:'', contato:''
+    });
 
 async function carregar() {
     const resposta = await fetch('/api/fornecedores');
     setFornecedores(await resposta.json());
+}
+
+async function enviar(){
+    const resposta = await fetch('/api/fornecedores', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(form)
+    });
+    const dados = await resposta.json();
+    alert(dados.mensagem);
+    carregar();
 }
 
 useEffect(() => {
@@ -15,6 +32,26 @@ useEffect(() => {
 return (
     <>
         <h1>Fornecedores</h1>
+    <label>Nome da empresa
+    <input value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
+</label>
+<label>CNPJ
+    <input value={form.cnpj} onChange={(e) => setForm({ ...form, cnpj: e.target.value })} />
+</label>
+<label>Endereço
+    <input value={form.endereco} onChange={(e) => setForm({ ...form, endereco: e.target.value })} />
+</label>
+<label>Telefone
+    <input value={form.telefone} onChange={(e) => setForm({ ...form, telefone: e.target.value })} />
+</label>
+<label>E-mail
+    <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+</label>
+<label>Contato principal
+    <input value={form.contato} onChange={(e) => setForm({ ...form, contato: e.target.value })} />
+</label>      
+<button onClick={enviar} >Cadastrar</button>
+        <p>{JSON.stringify(form)}</p>
         <ul>
             {fornecedores.map((f) => (
                 <li key={f.id}>{f.nome} ({f.cnpj})</li>
