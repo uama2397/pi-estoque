@@ -63,8 +63,7 @@ return (
             <input value={form.contato} onChange={(e) => setForm({ ...form, contato: e.target.value })} />
             <span>{erros.contato}</span>
         </label>      
-        <button onClick={enviar} >Cadastrar</button>
-        <p>{JSON.stringify(erros)}</p>
+        <button onClick={enviar} >Cadastrar</button>       
         <ul>
             {fornecedores.map((f) => (
                 <li key={f.id}>{f.nome} ({f.cnpj})</li>
