@@ -33,6 +33,15 @@ async function enviar(){
     }
     setErros({});
     alert(dados.mensagem);
+    setEditandoId(null);
+    setForm({
+        nome: '',
+        cnpj: '',
+        endereco: '',
+        telefone: '',
+        email: '',
+        contato: '',
+    });
     carregar();
 }
 
