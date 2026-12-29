@@ -6,6 +6,7 @@ function Fornecedores() {
         nome: '', cnpj:'', endereco:'', telefone: '', email:'', contato:''
     });
     const [erros, setErros] = useState({});
+    const [editandoId, setEditandoId] = useState(null);
 
 async function carregar() {
     const resposta = await fetch('/api/fornecedores');
@@ -13,8 +14,11 @@ async function carregar() {
 }
 
 async function enviar(){
-    const resposta = await fetch('/api/fornecedores', {
-        method: 'POST',
+    const url = editandoId ? `/api/fornecedores/${editandoId}` : `/api/fornecedores`;
+    const metodo = editandoId ? 'PUT' : 'POST';
+
+    const resposta = await fetch(url, {
+        method: metodo,
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(form)
     });
@@ -40,6 +44,11 @@ async function excluir(id) {
 
    alert(dados.mensagem);
    carregar();
+}
+
+function editar(f) {
+    setForm(f);
+    setEditandoId(f.id);
 }
 
 useEffect(() => {
@@ -73,11 +82,12 @@ return (
             <input value={form.contato} onChange={(e) => setForm({ ...form, contato: e.target.value })} />
             <span>{erros.contato}</span>
         </label>      
-        <button onClick={enviar} >Cadastrar</button>       
+        <button onClick={enviar} >{editandoId ? 'Salvar alterações': 'Cadastrar'}</button>       
         <ul>
             {fornecedores.map((f) => (
                 <li key={f.id}>
                     {f.nome} ({f.cnpj})
+                    <button onClick={() => editar(f)}>Editar</button>
                     <button onClick={() => excluir(f.id)}>Excluir</button>
                 </li>
             ))}
