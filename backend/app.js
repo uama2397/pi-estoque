@@ -5,6 +5,8 @@ const app = express();
 
 app.use(express.json());
 
+const soDigitos = (texto) => String(texto).replace(/\D/g, '');
+
 function validarFornecedor(dados) {
   const erros = {};
   const obrigatorios = ['nome', 'cnpj', 'endereco', 'telefone', 'email', 'contato'];
@@ -16,7 +18,6 @@ function validarFornecedor(dados) {
     }
   }
 
-  const soDigitos = (texto) => String(texto).replace(/\D/g, '');
 
   if (dados.cnpj && soDigitos(dados.cnpj).length !== 14) {
     erros.cnpj = 'CNPJ deve ter 14 dígitos.';
@@ -63,7 +64,7 @@ app.post('/fornecedores', (req,res) => {
     VALUES (?, ?, ?, ?, ?, ?)
     `;
     try {
-    db.prepare(sql).run(nome, cnpj, endereco, telefone, email, contato);
+    db.prepare(sql).run(nome, soDigitos(cnpj), endereco, telefone, email, contato);
     res.status(201).json({ mensagem: 'Fornecedor cadastrado com sucesso!' });
   } catch (erro) {
     if (erro.message.includes('UNIQUE')) {
@@ -101,7 +102,7 @@ app.put('/fornecedores/:id', (req, res) => {
   `;
 
   try {
-    const resultado = db.prepare(sql).run(nome, cnpj, endereco, telefone, email, contato, req.params.id);
+    const resultado = db.prepare(sql).run(nome, soDigitos(cnpj), endereco, telefone, email, contato, req.params.id);
     if (resultado.changes === 0) {
       return res.status(404).json({ erro: 'Fornecedor não encontrado.' });
     }
