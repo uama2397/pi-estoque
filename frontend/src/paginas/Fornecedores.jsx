@@ -32,6 +32,16 @@ async function enviar(){
     carregar();
 }
 
+async function excluir(id) {
+   if (!confirm('Excluir este fornecedor?')) return;
+
+   const resposta = await fetch(`/api/fornecedores/${id}`, { method: 'DELETE' });
+   const dados = await resposta.json();
+
+   alert(dados.mensagem);
+   carregar();
+}
+
 useEffect(() => {
     carregar();
 }, []);
@@ -66,7 +76,10 @@ return (
         <button onClick={enviar} >Cadastrar</button>       
         <ul>
             {fornecedores.map((f) => (
-                <li key={f.id}>{f.nome} ({f.cnpj})</li>
+                <li key={f.id}>
+                    {f.nome} ({f.cnpj})
+                    <button onClick={() => excluir(f.id)}>Excluir</button>
+                </li>
             ))}
         </ul>
     </>
