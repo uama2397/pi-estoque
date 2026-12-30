@@ -1,9 +1,7 @@
 import { Routes, Route, Link } from 'react-router';
 import Fornecedores from './paginas/Fornecedores.jsx';
+import Produtos from './paginas/Produtos.jsx';
 
-function Produtos(){
-  return <h1>Produtos</h1>;
-}
 
 function Associacoes(){
   return <h1>Associação Produto/Fornecedor</h1>;
